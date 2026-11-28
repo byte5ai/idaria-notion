@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 — declared graphPool, SQL permission (#4)
+
+- `graphPool@1` is declared under `optional_requires:`. Before, `activate()`
+  asked for the undeclared service, which the kernel's service gate refuses
+  with `ServiceNotDeclaredError`.
+- `permissions.sql` (ledger `plg_omadia_integration_notion_migrations`, no
+  kernel-run migrations) declares the plugin's own tables `notion_pages`,
+  `notion_chunks` and `notion_index_meta`. The operator must grant it before
+  the kernel hands over the pool (C7, ADR-0050).
+- Without the grant, without a pool, or when the pgvector schema cannot be set
+  up, activation falls back to the sharded memory store with one log line that
+  names the reason (`src/storeSelection.ts`). It no longer fails.
+- `CREATE EXTENSION vector` is gone: the kernel's migrations own the
+  extension. The store checks `pg_extension` and falls back if it is missing.
+- Tests (`npm test`): store selection with a granted pool, the kernel's
+  refusals (`SqlPermissionError`, `ServiceNotDeclaredError`), no pool, a
+  missing extension, that no statement creates the extension or a table other
+  than the plugin's own three, and `activate()` with and without the grant.
+
 ## 0.2.0 (unreleased) — spec 2042 plugin boundary
 
 Requires omadia core `>=1.78.0 <2.0`.

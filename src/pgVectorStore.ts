@@ -7,7 +7,17 @@
  * no loading the whole index into JS. Rows are scoped by `agent_id` so several
  * installs can share the tables.
  *
- * Schema (created lazily, idempotent):
+ * Access: the kernel hands the pool over only when the manifest declares
+ * `graphPool@1` (here under `optional_requires:`) AND `permissions.sql`, and
+ * the operator granted it (C7, ADR-0050). The borrowed pool is table-guarded
+ * (ADR-0255): statements may name only this plugin's own tables, so keep
+ * every name here off the kernel's relation list.
+ *
+ * The `vector` extension is the kernel's (its migrations create it); this
+ * store never runs `CREATE EXTENSION`. `init()` checks the extension is there
+ * and fails otherwise, so the caller can fall back to the memory store.
+ *
+ * Schema (created by `init()`, idempotent):
  *   notion_pages (agent_id, page_id, last_edited, parent jsonb, chunk_count)
  *   notion_chunks(agent_id, page_id, chunk_index, content, embedding vector)
  *   notion_index_meta(agent_id, model)  — clears an agent's rows on model change
@@ -28,6 +38,12 @@ import {
   type VectorStore,
 } from './vectorStore.js';
 
+/** A pgvector-backed store. `init()` creates the schema; call it once and
+ *  treat a rejection as "no Postgres store" (the caller falls back). */
+export interface PgVectorStore extends VectorStore {
+  init(): Promise<void>;
+}
+
 /** pgvector text literal for a vector: `[v1,v2,…]`. */
 function vectorLiteral(vec: readonly number[]): string {
   return `[${vec.join(',')}]`;
@@ -38,14 +54,21 @@ export function createPgVectorStore(opts: {
   agentId: string;
   model: string;
   log: (...args: unknown[]) => void;
-}): VectorStore {
+}): PgVectorStore {
   const { pool, agentId, model, log } = opts;
   let ready: Promise<void> | null = null;
 
   async function ensureSchema(): Promise<void> {
     if (ready) return ready;
     ready = (async (): Promise<void> => {
-      await pool.query('CREATE EXTENSION IF NOT EXISTS vector');
+      const ext = await pool.query<{ extname: string }>(
+        "SELECT extname FROM pg_extension WHERE extname = 'vector'",
+      );
+      if (ext.rows.length === 0) {
+        throw new Error(
+          'notion-index(pg): the pgvector extension is not installed in this database (the kernel migrations own it)',
+        );
+      }
       await pool.query(
         `CREATE TABLE IF NOT EXISTS notion_pages (
            agent_id    text    NOT NULL,
@@ -217,5 +240,5 @@ export function createPgVectorStore(opts: {
     return { pages: Number(p.rows[0]?.c ?? 0), chunks: Number(ch.rows[0]?.c ?? 0) };
   }
 
-  return { loadMeta, saveMeta, writePage, deletePage, search, stats };
+  return { init: ensureSchema, loadMeta, saveMeta, writePage, deletePage, search, stats };
 }
