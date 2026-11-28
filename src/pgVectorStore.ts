@@ -15,7 +15,8 @@
  *
  * The `vector` extension is the kernel's (its migrations create it); this
  * store never runs `CREATE EXTENSION`. `init()` checks the extension is there
- * and fails otherwise, so the caller can fall back to the memory store.
+ * and throws `PgVectorUnavailableError` otherwise, so the caller can fall
+ * back to the memory store.
  *
  * Schema (created by `init()`, idempotent):
  *   notion_pages (agent_id, page_id, last_edited, parent jsonb, chunk_count)
@@ -38,8 +39,21 @@ import {
   type VectorStore,
 } from './vectorStore.js';
 
+/** The database has no pgvector extension. The one `init()` failure the
+ *  caller may answer with the memory store; any other failure is real. */
+export class PgVectorUnavailableError extends Error {
+  readonly code = 'NO_PGVECTOR';
+
+  constructor() {
+    super(
+      'notion-index(pg): the pgvector extension is not installed in this database (the kernel migrations own it)',
+    );
+    this.name = 'PgVectorUnavailableError';
+  }
+}
+
 /** A pgvector-backed store. `init()` creates the schema; call it once and
- *  treat a rejection as "no Postgres store" (the caller falls back). */
+ *  only a {@link PgVectorUnavailableError} means "no Postgres store". */
 export interface PgVectorStore extends VectorStore {
   init(): Promise<void>;
 }
@@ -64,11 +78,7 @@ export function createPgVectorStore(opts: {
       const ext = await pool.query<{ extname: string }>(
         "SELECT extname FROM pg_extension WHERE extname = 'vector'",
       );
-      if (ext.rows.length === 0) {
-        throw new Error(
-          'notion-index(pg): the pgvector extension is not installed in this database (the kernel migrations own it)',
-        );
-      }
+      if (ext.rows.length === 0) throw new PgVectorUnavailableError();
       await pool.query(
         `CREATE TABLE IF NOT EXISTS notion_pages (
            agent_id    text    NOT NULL,

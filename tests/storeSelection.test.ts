@@ -9,11 +9,12 @@ import { selectVectorStore, type StoreSelectionInput } from '../src/storeSelecti
 const OWN_TABLES = new Set(['notion_pages', 'notion_chunks', 'notion_index_meta']);
 
 /** Minimal `pg.Pool` stand-in: records every statement, answers the few the store reads. */
-function fakePool(opts: { hasVector?: boolean } = {}) {
+function fakePool(opts: { hasVector?: boolean; failOn?: RegExp } = {}) {
   const statements: string[] = [];
   const pool = {
     async query(text: string): Promise<{ rows: unknown[] }> {
       statements.push(text);
+      if (opts.failOn?.test(text)) throw kernelError('Error', 'connection terminated unexpectedly');
       if (/FROM pg_extension/.test(text)) {
         return { rows: opts.hasVector === false ? [] : [{ extname: 'vector' }] };
       }
@@ -51,8 +52,8 @@ function fakeMemory(): MemoryAccessor {
 }
 
 /** Errors in the shape the kernel throws (`@omadia/plugin-api`), matched by name only. */
-function kernelError(name: string, message: string): Error {
-  const err = new Error(message);
+function kernelError(name: string, message: string, reason?: string): Error {
+  const err = Object.assign(new Error(message), reason === undefined ? {} : { reason });
   err.name = name;
   return err;
 }
@@ -95,11 +96,13 @@ describe('selectVectorStore', () => {
   ] as const) {
     it(`falls back to memory when the kernel throws ${name}`, async () => {
       const { value, logs } = input(() => {
-        throw kernelError(name, `graphPool ${reason}`);
+        throw kernelError(name, `graphPool ${reason}`, reason);
       });
       const sel = await selectVectorStore(value);
       assert.equal(sel.backend, 'memory');
       assert.ok(logs.some((l) => l.includes(name)), 'logs the refusal');
+      const grantHint = logs.some((l) => l.includes('operator grants permissions.sql'));
+      assert.equal(grantHint, name === 'SqlPermissionError', 'grant hint only for an ungranted pool');
     });
   }
 
@@ -115,8 +118,24 @@ describe('selectVectorStore', () => {
     const { value, logs } = input((n) => (n === 'graphPool' ? pool : undefined));
     const sel = await selectVectorStore(value);
     assert.equal(sel.backend, 'memory');
-    assert.ok(logs.some((l) => l.includes('pgvector setup failed')));
+    assert.ok(logs.some((l) => l.includes('pgvector extension is not installed')));
     assert.ok(!statements.some((s) => /CREATE TABLE/i.test(s)), 'no tables without the extension');
+  });
+
+  it('rethrows a database error during schema setup instead of falling back', async () => {
+    const { pool } = fakePool({ failOn: /CREATE TABLE/ });
+    const { value } = input((n) => (n === 'graphPool' ? pool : undefined));
+    await assert.rejects(selectVectorStore(value), /connection terminated/);
+  });
+
+  it('rethrows a table-guard refusal instead of falling back', async () => {
+    const pool = {
+      async query(): Promise<never> {
+        throw kernelError('SqlTableRefusedError', 'statement names a kernel relation');
+      },
+    };
+    const { value } = input((n) => (n === 'graphPool' ? pool : undefined));
+    await assert.rejects(selectVectorStore(value), { name: 'SqlTableRefusedError' });
   });
 
   it('throws when neither a pool nor memory is available', async () => {
@@ -179,12 +198,18 @@ describe('activate', () => {
 
   it('activates without the SQL grant and falls back to memory', async () => {
     const { ctx, logs } = fakeContext((n) => {
-      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an operator grant");
+      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an operator grant", 'ungranted');
       return undefined;
     });
     const handle = await activate(ctx);
     assert.ok(logs.some((l) => l.includes('SqlPermissionError')));
     assert.ok(logs.some((l) => l.includes('vector store: sharded memory')));
     await handle.close();
+  });
+
+  it('fails activation when the database errors during CREATE TABLE', async () => {
+    const { pool } = fakePool({ failOn: /CREATE TABLE/ });
+    const { ctx } = fakeContext((n) => (n === 'graphPool' ? pool : undefined));
+    await assert.rejects(activate(ctx), /connection terminated/);
   });
 });

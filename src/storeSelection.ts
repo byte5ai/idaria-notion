@@ -11,15 +11,17 @@
  *   - `undefined`, when no Postgres provider runs (filesystem deployments).
  * Every "no" falls back to the memory store with one log line naming why, so
  * a missing grant never fails activation. The same holds when the pool is
- * there but the schema cannot be set up (no pgvector extension, a refused
- * statement): the memory store takes over.
+ * there but the database has no pgvector extension. Any other schema-setup
+ * failure (a transient database error, a statement the kernel's table guard
+ * refuses) is rethrown: activation fails visibly and the kernel retries,
+ * rather than silently indexing into the memory store.
  */
 
 import type { Pool } from 'pg';
 
 import type { MemoryAccessor } from '@omadia/plugin-api';
 
-import { createPgVectorStore } from './pgVectorStore.js';
+import { createPgVectorStore, PgVectorUnavailableError } from './pgVectorStore.js';
 import { createVectorStore, type VectorStore } from './vectorStore.js';
 
 export interface StoreSelectionInput {
@@ -40,6 +42,25 @@ function describeError(err: unknown): string {
   return String(err);
 }
 
+/** What the operator or author can do about a refused `graphPool`. */
+function refusalHint(err: unknown): string {
+  const name = err instanceof Error ? err.name : '';
+  const reason = (err as { reason?: unknown } | null)?.reason;
+  if (name === 'SqlPermissionError' && reason === 'ungranted') {
+    return 'the operator grants permissions.sql to enable pgvector';
+  }
+  if (name === 'SqlPermissionError' && reason === 'undeclared') {
+    return 'this core does not read the permissions.sql declaration; using the memory store';
+  }
+  if (name === 'ServiceNotDeclaredError') {
+    return 'this core does not read the optional_requires declaration; using the memory store';
+  }
+  if (name === 'SharedPoolRefusedError') {
+    return 'this core does not hand the shared pool to this plugin; using the memory store';
+  }
+  return 'using the memory store';
+}
+
 /** The granted pool, or undefined with the reason logged. Never throws. */
 export function resolveGraphPool(input: StoreSelectionInput): Pool | undefined {
   try {
@@ -47,9 +68,7 @@ export function resolveGraphPool(input: StoreSelectionInput): Pool | undefined {
     if (!pool) input.log('vector store: no graphPool registered on this host');
     return pool ?? undefined;
   } catch (err) {
-    input.log(
-      `vector store: graphPool not available (${describeError(err)}); the operator grants permissions.sql to enable pgvector`,
-    );
+    input.log(`vector store: graphPool not available (${describeError(err)}); ${refusalHint(err)}`);
     return undefined;
   }
 }
@@ -68,7 +87,8 @@ export async function selectVectorStore(input: StoreSelectionInput): Promise<Sto
       input.log('vector store: pgvector (graphPool)');
       return { store: pgStore, backend: 'pgvector' };
     } catch (err) {
-      input.log(`vector store: pgvector setup failed (${describeError(err)}); falling back to memory`);
+      if (!(err instanceof PgVectorUnavailableError)) throw err;
+      input.log(`vector store: ${err.message}; falling back to memory`);
     }
   }
   if (!input.memory) {

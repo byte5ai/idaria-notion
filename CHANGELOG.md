@@ -9,9 +9,11 @@
   kernel-run migrations) declares the plugin's own tables `notion_pages`,
   `notion_chunks` and `notion_index_meta`. The operator must grant it before
   the kernel hands over the pool (C7, ADR-0050).
-- Without the grant, without a pool, or when the pgvector schema cannot be set
-  up, activation falls back to the sharded memory store with one log line that
-  names the reason (`src/storeSelection.ts`). It no longer fails.
+- Without the grant, without a pool, or on a database without the pgvector
+  extension (`PgVectorUnavailableError`, code `NO_PGVECTOR`), activation falls
+  back to the sharded memory store with one log line that names the reason
+  (`src/storeSelection.ts`). Any other schema-setup failure (a database error,
+  a table-guard refusal) still fails activation, so the kernel retries.
 - `CREATE EXTENSION vector` is gone: the kernel's migrations own the
   extension. The store checks `pg_extension` and falls back if it is missing.
 - Tests (`npm test`): store selection with a granted pool, the kernel's

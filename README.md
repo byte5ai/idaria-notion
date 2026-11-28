@@ -55,7 +55,7 @@ without `embeddingClient` the plugin refuses to start.
 nvm use            # Node 22
 npm install
 npm run typecheck  # tsc gate (no emit)
-npm run build      # esbuild bundle → out/omadia-integration-notion-0.2.0.zip
+npm run build      # esbuild bundle → out/omadia-integration-notion-0.3.0.zip
 ```
 
 `src/plugin.ts` is the entry; esbuild bundles all local modules into
