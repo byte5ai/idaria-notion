@@ -55,7 +55,7 @@ without `embeddingClient` the plugin refuses to start.
 nvm use            # Node 22
 npm install
 npm run typecheck  # tsc gate (no emit)
-npm run build      # esbuild bundle → out/omadia-integration-notion-0.2.0.zip
+npm run build      # esbuild bundle → out/omadia-integration-notion-0.3.0.zip
 ```
 
 `src/plugin.ts` is the entry; esbuild bundles all local modules into
@@ -75,6 +75,13 @@ Upload the resulting ZIP through the omadia admin UI's plugin store.
 - `requires: ["memoryStore@^1"]` → `ctx.memory` backs the index. Resolves to
   EITHER `@omadia/memory` (filesystem) or `@omadia/memory-postgres` (Postgres) —
   it depends on the capability, not a specific provider id.
+- `optional_requires: ["graphPool@1"]` + `permissions.sql` (ledger
+  `plg_omadia_integration_notion_migrations`) → the kernel's Postgres pool for
+  the pgvector index, **only after the operator grants SQL access** for this
+  plugin (plugin grants panel, or
+  `PUT /api/v1/admin/runtime/installed/@omadia%2Fintegration-notion/grants`
+  with `{"sql": true}`). Without the grant the plugin activates normally and
+  uses the memory store.
 - `permissions.network.outbound: ["api.notion.com"]` → `ctx.http.fetch`
 - Pins `Notion-Version: 2026-03-11` (page-markdown endpoint + data sources).
 
@@ -83,16 +90,22 @@ Upload the resulting ZIP through the omadia admin UI's plugin store.
 The index uses a `VectorStore` interface with two implementations, chosen at
 activation by what the deployment provides:
 
-- **pgvector (preferred).** When the shared `graphPool` service is available
-  (Postgres deployments — i.e. `@omadia/knowledge-graph-neon` +
-  `@omadia/memory-postgres`), embeddings live in a native `vector` column and
+- **pgvector (preferred).** When the kernel hands over its `graphPool`
+  (Postgres deployments, i.e. `@omadia/knowledge-graph-neon` +
+  `@omadia/memory-postgres`, **and** an operator SQL grant for this plugin),
+  embeddings live in a native `vector` column and
   ranking is `ORDER BY embedding <=> $query` **in the database** (exact KNN).
   Tables: `notion_pages` + `notion_chunks` + `notion_index_meta`, scoped by
   `agent_id`. No JSON-float bloat, no loading the index into JS, granular
   per-page upserts. For very large corpora pin the vector dimension and add an
   hnsw index — the column is dimension-free today for model flexibility.
-- **Sharded memory (fallback).** Filesystem/in-memory deployments (no
-  `graphPool`) use `ctx.memory`: a small `pages.json` manifest + one
+  The plugin creates only its own three tables and never runs
+  `CREATE EXTENSION`: the `vector` extension belongs to the kernel's
+  migrations. The borrowed pool is table-guarded (ADR-0255), so these
+  statements name only the plugin's tables.
+- **Sharded memory (fallback).** Deployments without a granted pool (no
+  Postgres provider, no SQL grant, the kernel refusing the pool, or a database
+  without the pgvector extension) use `ctx.memory`: a small `pages.json` manifest + one
   `pages/<pageId>.json` shard per page; reindex writes only changed pages,
   search reads shards once into an in-memory cache. Here the embedding vector
   dominates file size (~11 KB/chunk as JSON) — fine for a few hundred pages.

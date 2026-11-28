@@ -15,7 +15,7 @@ identity:
   kind: "integration"
   domain: "notion"
   name: "Notion"
-  version: "0.2.0"
+  version: "0.3.0"
   description: "Semantically searches a Notion workspace and answers questions from it. Builds its own embedding index (Notion's API only does title search), keeps it incrementally fresh via cron, and returns the most relevant page sections as context."
   authors:
     - name: "byte5 GmbH"
@@ -52,6 +52,15 @@ depends_on: []
 requires:
   - "embeddingClient@^1"
   - "memoryStore@^1"
+
+# Optional: the kernel's Postgres pool for the pgvector index. Without it (no
+# Postgres provider, or no operator SQL grant) the plugin keeps its index in
+# the sharded memory store, so this is `optional_requires:`, not `requires:`
+# (a `requires:` edge would block activation on filesystem hosts). The kernel
+# hands the pool over only together with `permissions.sql` below and an
+# operator grant (C7, ADR-0050), borrowed and table-guarded (ADR-0255).
+optional_requires:
+  - "graphPool@1"
 
 lifecycle:
   entry: "dist/plugin.js"
@@ -243,6 +252,16 @@ permissions:
   graph:
     reads: []
     writes: []
+  # Pool access for the pgvector index (ADR-0050). The plugin creates and owns
+  # only `notion_pages`, `notion_chunks` and `notion_index_meta` (lazily, with
+  # `CREATE TABLE IF NOT EXISTS`; the `vector` extension is the kernel's).
+  # `migrations:` is deliberately omitted: the kernel runs no migration
+  # directory for this plugin. The ledger name is reserved for a later move of
+  # the schema onto the kernel's migration runner. The operator must grant it
+  # (plugin grants panel, or PUT /api/v1/admin/runtime/installed/<id>/grants
+  # with {"sql": true}); until then the plugin uses the memory store.
+  sql:
+    ledger: "plg_omadia_integration_notion_migrations"
   network:
     outbound:
       - "api.notion.com"

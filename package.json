@@ -1,6 +1,6 @@
 {
   "name": "@omadia/integration-notion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "main": "dist/plugin.js",
@@ -12,9 +12,11 @@
     "url": "https://github.com/byte5ai/omadia-notion.git"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "build": "node scripts/build-zip.mjs",
-    "clean": "rm -rf dist out"
+    "clean": "rm -rf dist out",
+    "test": "node scripts/test.mjs",
+    "package": "node scripts/build-zip.mjs"
   },
   "peerDependencies": {
     "zod": "^4.0.0"

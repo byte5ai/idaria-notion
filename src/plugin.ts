@@ -1,13 +1,10 @@
-import type { Pool } from 'pg';
-
 import { createClient } from './client.js';
 import { crawlAndIndex, type EmbeddingClient, type IndexResult } from './indexer.js';
-import { createPgVectorStore } from './pgVectorStore.js';
 import { createScopeFilter, parseIdList } from './scope.js';
 import { registerToolkit } from './registerTools.js';
 import { createToolkit } from './toolkit.js';
 import type { PluginContext } from '@omadia/plugin-api';
-import { createVectorStore, type VectorStore } from './vectorStore.js';
+import { selectVectorStore } from './storeSelection.js';
 
 export const PLUGIN_ID = '@omadia/integration-notion' as const;
 
@@ -56,28 +53,15 @@ export async function activate(ctx: PluginContext): Promise<PluginHandle> {
   await client.ping();
   ctx.log('self-test ok', { rootIds: rootIds.length, excludeIds: excludeIds.length });
 
-  // Prefer a real pgvector store when Postgres is available (the shared
-  // `graphPool` from @omadia/knowledge-graph-neon, transitively up whenever
-  // memoryStore resolves to @omadia/memory-postgres). Otherwise fall back to
-  // the sharded memory store (filesystem deployments).
-  const pgPool = ctx.services.get<Pool>('graphPool');
-  let store: VectorStore;
-  if (pgPool) {
-    store = createPgVectorStore({
-      pool: pgPool,
-      agentId: ctx.agentId,
-      model: EMBEDDING_INDEX_MODEL,
-      log: ctx.log,
-    });
-    ctx.log('vector store: pgvector (graphPool)');
-  } else if (ctx.memory) {
-    store = createVectorStore({ memory: ctx.memory, model: EMBEDDING_INDEX_MODEL, log: ctx.log });
-    ctx.log('vector store: sharded memory (no graphPool)');
-  } else {
-    throw new Error(
-      'notion: no vector store available — need either graphPool (Postgres) or ctx.memory (memoryStore@1)',
-    );
-  }
+  // pgvector on the granted `graphPool`, else the sharded memory store
+  // (see storeSelection.ts for every case that falls back).
+  const { store } = await selectVectorStore({
+    services: ctx.services,
+    memory: ctx.memory,
+    agentId: ctx.agentId,
+    model: EMBEDDING_INDEX_MODEL,
+    log: ctx.log,
+  });
 
   const refreshStatus = async (): Promise<void> => {
     const { pages, chunks } = await store.stats();
