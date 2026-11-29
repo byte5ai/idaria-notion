@@ -30,7 +30,7 @@ await build({
   format: 'esm',
   target: 'node20',
   logLevel: 'warning',
-  external: ['@omadia/plugin-api', 'pg', 'zod'],
+  external: ['@idaria/plugin-api', 'pg', 'zod'],
 });
 
 const files = readdirSync(outDir)

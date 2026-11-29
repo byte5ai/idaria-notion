@@ -1,15 +1,15 @@
 {
-  "name": "@omadia/integration-notion",
-  "version": "0.3.0",
+  "name": "@idaria/integration-notion",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "main": "dist/plugin.js",
-  "description": "Notion integration for omadia — semantic search over a Notion workspace via a self-built embedding index.",
+  "description": "Notion integration for idaria — semantic search over a Notion workspace via a self-built embedding index.",
   "license": "MIT",
-  "homepage": "https://github.com/byte5ai/omadia-notion",
+  "homepage": "https://github.com/byte5ai/idaria-notion",
   "repository": {
     "type": "git",
-    "url": "https://github.com/byte5ai/omadia-notion.git"
+    "url": "https://github.com/byte5ai/idaria-notion.git"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",

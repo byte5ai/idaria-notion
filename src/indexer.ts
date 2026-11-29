@@ -24,7 +24,7 @@ import type { ScopeFilter } from './scope.js';
 import type { ChunkBody, PageMeta, VectorStore } from './vectorStore.js';
 
 /** Minimal mirror of the kernel `embeddingClient` service (provided by
- *  `@omadia/embeddings`, consumed via ctx.services.get('embeddingClient')). */
+ *  `@idaria/embeddings`, consumed via ctx.services.get('embeddingClient')). */
 export interface EmbeddingClient {
   embed(text: string): Promise<number[]>;
 }

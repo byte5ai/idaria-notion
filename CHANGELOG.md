@@ -1,11 +1,24 @@
 # Changelog
 
+## 0.4.0
+
+<!-- rebrand-keep:start -->
+### Product rename omadia -> idaria
+
+- The plugin id is now `@idaria/integration-notion` (was `@omadia/integration-notion`). Hard cut, no alias for the old id.
+- `permissions.sql.ledger` is `plg_idaria_integration_notion_migrations` (was `plg_omadia_integration_notion_migrations`; the kernel requires `plg_<folded id>_`). The plugin has no migration files and its three tables (`notion_pages`, `notion_chunks`, `notion_index_meta`) do not carry the brand, so no table is renamed.
+- Memory scope is `integration:@idaria/integration-notion:*` (was `integration:@omadia/integration-notion:*`).
+- `agent_id` in the three tables holds `ctx.agentId`, i.e. the installed plugin id: existing rows carry `@omadia/integration-notion` and must become `@idaria/integration-notion` (one-time instance migration).
+- The local type stub is `types/idaria-plugin-api.d.ts` (declares `@idaria/plugin-api`); bundler externals are `@idaria/plugin-api` and `@idaria/channel-sdk`.
+<!-- rebrand-keep:end -->
+- Unchanged: tools, services, setup fields, behaviour.
+
 ## 0.3.0 — declared graphPool, SQL permission (#4)
 
 - `graphPool@1` is declared under `optional_requires:`. Before, `activate()`
   asked for the undeclared service, which the kernel's service gate refuses
   with `ServiceNotDeclaredError`.
-- `permissions.sql` (ledger `plg_omadia_integration_notion_migrations`, no
+- `permissions.sql` (ledger `plg_idaria_integration_notion_migrations`, no
   kernel-run migrations) declares the plugin's own tables `notion_pages`,
   `notion_chunks` and `notion_index_meta`. The operator must grant it before
   the kernel hands over the pool (C7, ADR-0050).
@@ -23,7 +36,7 @@
 
 ## 0.2.0 (unreleased) — spec 2042 plugin boundary
 
-Requires omadia core `>=1.78.0 <2.0`.
+Requires idaria core `>=1.78.0 <2.0`.
 
 - Kind stays `integration`. The `prompt_partial` persona skill
   (`skills/notion-expert.md`) is gone; its tool knowledge moved into the tool

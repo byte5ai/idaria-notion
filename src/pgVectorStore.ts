@@ -2,7 +2,7 @@
  * pgvector-backed vector store — the real thing when Postgres is available.
  *
  * Uses the shared `graphPool` (a `pg.Pool` published by
- * @omadia/knowledge-graph-neon) to store embeddings in a native `vector`
+ * @idaria/knowledge-graph-neon) to store embeddings in a native `vector`
  * column and rank by cosine distance (`<=>`) IN THE DATABASE — no JSON blobs,
  * no loading the whole index into JS. Rows are scoped by `agent_id` so several
  * installs can share the tables.

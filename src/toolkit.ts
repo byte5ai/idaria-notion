@@ -87,7 +87,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
     },
   };
 
-  // Dynamic setup-options provider (omadia post-install picker): returns the
+  // Dynamic setup-options provider (idaria post-install picker): returns the
   // top-level Notion pages the integration can see, as selectable roots for
   // `notion_root_ids`. Tagged via the manifest field's `options_provider`.
   const listRootsInput = z.object({}).passthrough();

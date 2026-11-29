@@ -3,10 +3,10 @@ import { crawlAndIndex, type EmbeddingClient, type IndexResult } from './indexer
 import { createScopeFilter, parseIdList } from './scope.js';
 import { registerToolkit } from './registerTools.js';
 import { createToolkit } from './toolkit.js';
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 import { selectVectorStore } from './storeSelection.js';
 
-export const PLUGIN_ID = '@omadia/integration-notion' as const;
+export const PLUGIN_ID = '@idaria/integration-notion' as const;
 
 const DEFAULT_REINDEX_CRON = '0 */6 * * *';
 const DEFAULT_MAX_PAGES = 200;
@@ -34,7 +34,7 @@ export async function activate(ctx: PluginContext): Promise<PluginHandle> {
   const embedder = ctx.services.get<EmbeddingClient>('embeddingClient');
   if (!embedder) {
     throw new Error(
-      "notion: 'embeddingClient' service unavailable — install/configure @omadia/embeddings (manifest requires embeddingClient@^1)",
+      "notion: 'embeddingClient' service unavailable — install/configure @idaria/embeddings (manifest requires embeddingClient@^1)",
     );
   }
 

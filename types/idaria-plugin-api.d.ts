@@ -1,7 +1,7 @@
 /**
- * Local type stubs for `@omadia/plugin-api`.
+ * Local type stubs for `@idaria/plugin-api`.
  *
- * The real package is provided by the omadia host at runtime — it is NOT
+ * The real package is provided by the idaria host at runtime — it is NOT
  * published to npm, so you do not (and cannot) `npm install` it. These ambient
  * declarations mirror the host's public surface closely enough to compile this
  * plugin offline. At runtime the host injects the genuine implementations.
@@ -10,7 +10,7 @@
  * (secrets, config, services, http, memory, jobs, status, tools, log). Kept in sync
  * with the boilerplate `agent-integration/types.ts` of the targeted core.
  */
-declare module '@omadia/plugin-api' {
+declare module '@idaria/plugin-api' {
   /** Vault-backed secrets declared as `type: secret` setup fields. */
   export interface SecretsAccessor {
     get(key: string): Promise<string | undefined>;
