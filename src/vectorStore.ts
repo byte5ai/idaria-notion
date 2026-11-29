@@ -2,7 +2,7 @@
  * Sharded vector store over the per-plugin memory accessor.
  *
  * `ctx.memory` is an ABSTRACTION — it can be filesystem-backed
- * (@omadia/memory's FilesystemMemoryStore) OR Postgres-backed
+ * (@idaria/memory's FilesystemMemoryStore) OR Postgres-backed
  * (PostgresMemoryStore, one row per file in `memory_files`). To respect a
  * DB-backed store we do NOT keep one giant blob (that becomes a single huge
  * row, fully rewritten on every reindex). Instead the index is sharded:
@@ -22,7 +22,7 @@
  * is the lever for further shrinkage (see README "Scaling").
  */
 
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 import type { NotionParent } from './client.js';
 

@@ -19,7 +19,7 @@
 
 import type { Pool } from 'pg';
 
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 import { createPgVectorStore, PgVectorUnavailableError } from './pgVectorStore.js';
 import { createVectorStore, type VectorStore } from './vectorStore.js';

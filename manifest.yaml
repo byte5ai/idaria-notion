@@ -11,16 +11,16 @@ schema_version: "1"
 # ===========================================================================
 
 identity:
-  id: "@omadia/integration-notion"
+  id: "@idaria/integration-notion"
   kind: "integration"
   domain: "notion"
   name: "Notion"
-  version: "0.3.0"
+  version: "0.4.0"
   description: "Semantically searches a Notion workspace and answers questions from it. Builds its own embedding index (Notion's API only does title search), keeps it incrementally fresh via cron, and returns the most relevant page sections as context."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "documents"
@@ -39,9 +39,9 @@ privacy_class: "strict"
 
 # Depend on CAPABILITIES, not specific provider plugin-ids, so the index works
 # with whichever backend the operator installed:
-#   - embeddingClient@1 — provided by @omadia/embeddings (Ollama compute).
+#   - embeddingClient@1 — provided by @idaria/embeddings (Ollama compute).
 #   - memoryStore@1      — the /memories store; provided by EITHER
-#                          @omadia/memory (filesystem) OR @omadia/memory-postgres
+#                          @idaria/memory (filesystem) OR @idaria/memory-postgres
 #                          (Postgres). They're mutually exclusive and both
 #                          declare memoryStore@1, so requiring the capability
 #                          (not the id) resolves to whichever is active.
@@ -89,7 +89,7 @@ setup:
       label: "Indexed roots (optional)"
       help: "Pick the top-level pages to index (including everything beneath them). Empty = everything shared. The list is loaded live from your Notion workspace after install. The primary restriction is still what you share with the integration in Notion."
       required: false
-      # Dynamic post-install picker: the omadia config editor fetches choices
+      # Dynamic post-install picker: the idaria config editor fetches choices
       # from this plugin's `list_notion_roots` tool and stores the picks as a
       # JSON-encoded string[]. `type` stays `string` (fully backward-compatible).
       options_provider: "list_notion_roots"
@@ -246,9 +246,9 @@ entities:
 permissions:
   memory:
     reads:
-      - "integration:@omadia/integration-notion:*"
+      - "integration:@idaria/integration-notion:*"
     writes:
-      - "integration:@omadia/integration-notion:*"
+      - "integration:@idaria/integration-notion:*"
   graph:
     reads: []
     writes: []
@@ -261,7 +261,7 @@ permissions:
   # (plugin grants panel, or PUT /api/v1/admin/runtime/installed/<id>/grants
   # with {"sql": true}); until then the plugin uses the memory store.
   sql:
-    ledger: "plg_omadia_integration_notion_migrations"
+    ledger: "plg_idaria_integration_notion_migrations"
   network:
     outbound:
       - "api.notion.com"
@@ -305,7 +305,7 @@ agent_templates:
       - The index is only as fresh as the last crawl. No assessment without
         data from one of your tools.
     capabilities:
-      - "@omadia/integration-notion"
+      - "@idaria/integration-notion"
 
   - id: "notion-wissen"
     name: "Notion-Wissensassistent"
@@ -334,7 +334,7 @@ agent_templates:
       - Der Index ist nur so frisch wie der letzte Crawl. Keine Einschätzung
         ohne Daten aus einem deiner Tools.
     capabilities:
-      - "@omadia/integration-notion"
+      - "@idaria/integration-notion"
 
 ui:
   settings_schema: null

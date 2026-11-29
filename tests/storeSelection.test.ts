@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { MemoryAccessor, MemoryEntryInfo, PluginContext } from '@omadia/plugin-api';
+import type { MemoryAccessor, MemoryEntryInfo, PluginContext } from '@idaria/plugin-api';
 
 import { activate } from '../src/plugin.js';
 import { selectVectorStore, type StoreSelectionInput } from '../src/storeSelection.js';
@@ -51,7 +51,7 @@ function fakeMemory(): MemoryAccessor {
   };
 }
 
-/** Errors in the shape the kernel throws (`@omadia/plugin-api`), matched by name only. */
+/** Errors in the shape the kernel throws (`@idaria/plugin-api`), matched by name only. */
 function kernelError(name: string, message: string, reason?: string): Error {
   const err = Object.assign(new Error(message), reason === undefined ? {} : { reason });
   err.name = name;

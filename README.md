@@ -1,6 +1,6 @@
-# omadia-notion
+# idaria-notion
 
-**Notion integration** for [omadia](https://omadia.ai) — semantic search over
+**Notion integration** for [idaria](https://idaria.ai) — semantic search over
 a Notion workspace, packaged as a standalone, signable plugin ZIP.
 
 ## Why an embedding index (and not just Notion search)
@@ -33,7 +33,7 @@ agents an operator granted this integration to; each tool declares
 `capabilities[].side_effects` in the manifest. The former Notion-expert persona
 ships as two inactive agent templates (en/de, `agent_templates:` in
 `manifest.yaml`) that an operator turns into an agent in the Agent Builder.
-Requires omadia core `>=1.78.0`. `embeddingClient@^1` stays allowed; all
+Requires idaria core `>=1.78.0`. `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
 ## Setup (operator)
@@ -45,8 +45,8 @@ network traffic uses `ctx.http.fetch` (`api.notion.com`).
 3. Install this plugin, paste the token into **Notion API Token**.
 4. Trigger `reindex_notion` once for the initial crawl (or wait for the cron).
 
-Requires `@omadia/embeddings` (provides the `embeddingClient` service) and
-`@omadia/memory`. The capability resolver activates both before this plugin;
+Requires `@idaria/embeddings` (provides the `embeddingClient` service) and
+`@idaria/memory`. The capability resolver activates both before this plugin;
 without `embeddingClient` the plugin refuses to start.
 
 ## Develop
@@ -55,31 +55,31 @@ without `embeddingClient` the plugin refuses to start.
 nvm use            # Node 22
 npm install
 npm run typecheck  # tsc gate (no emit)
-npm run build      # esbuild bundle → out/omadia-integration-notion-0.3.0.zip
+npm run build      # esbuild bundle → out/idaria-integration-notion-0.3.0.zip
 ```
 
 `src/plugin.ts` is the entry; esbuild bundles all local modules into
-`dist/plugin.js`. Host-provided peers (`@omadia/plugin-api`, `zod`, `express`)
+`dist/plugin.js`. Host-provided peers (`@idaria/plugin-api`, `zod`, `express`)
 are kept external — `zod` in particular must NOT be bundled, or the host's
 zod→tool-schema bridge breaks on a second zod instance.
 
-`@omadia/plugin-api` is not on npm; `types/omadia-plugin-api.d.ts` provides
+`@idaria/plugin-api` is not on npm; `types/idaria-plugin-api.d.ts` provides
 ambient stubs so the plugin compiles offline. The host injects the real
 implementations at runtime.
 
-Upload the resulting ZIP through the omadia admin UI's plugin store.
+Upload the resulting ZIP through the idaria admin UI's plugin store.
 
 ## Contracts
 
 - `requires: ["embeddingClient@^1"]` → `ctx.services.get('embeddingClient')`
 - `requires: ["memoryStore@^1"]` → `ctx.memory` backs the index. Resolves to
-  EITHER `@omadia/memory` (filesystem) or `@omadia/memory-postgres` (Postgres) —
+  EITHER `@idaria/memory` (filesystem) or `@idaria/memory-postgres` (Postgres) —
   it depends on the capability, not a specific provider id.
 - `optional_requires: ["graphPool@1"]` + `permissions.sql` (ledger
-  `plg_omadia_integration_notion_migrations`) → the kernel's Postgres pool for
+  `plg_idaria_integration_notion_migrations`) → the kernel's Postgres pool for
   the pgvector index, **only after the operator grants SQL access** for this
   plugin (plugin grants panel, or
-  `PUT /api/v1/admin/runtime/installed/@omadia%2Fintegration-notion/grants`
+  `PUT /api/v1/admin/runtime/installed/@idaria%2Fintegration-notion/grants`
   with `{"sql": true}`). Without the grant the plugin activates normally and
   uses the memory store.
 - `permissions.network.outbound: ["api.notion.com"]` → `ctx.http.fetch`
@@ -91,8 +91,8 @@ The index uses a `VectorStore` interface with two implementations, chosen at
 activation by what the deployment provides:
 
 - **pgvector (preferred).** When the kernel hands over its `graphPool`
-  (Postgres deployments, i.e. `@omadia/knowledge-graph-neon` +
-  `@omadia/memory-postgres`, **and** an operator SQL grant for this plugin),
+  (Postgres deployments, i.e. `@idaria/knowledge-graph-neon` +
+  `@idaria/memory-postgres`, **and** an operator SQL grant for this plugin),
   embeddings live in a native `vector` column and
   ranking is `ORDER BY embedding <=> $query` **in the database** (exact KNN).
   Tables: `notion_pages` + `notion_chunks` + `notion_index_meta`, scoped by
@@ -121,7 +121,7 @@ activation by what the deployment provides:
 
 ## Privacy & the LLM boundary
 
-omadia ships a Privacy Shield (v4) that, by default (`_privacy_mode: guarded`),
+idaria ships a Privacy Shield (v4) that, by default (`_privacy_mode: guarded`),
 **interns every tool result server-side and hands the LLM only an identity-free
 digest** — raw tool output never reaches the model. That protection is
 automatic; this plugin does not (and should not) call it itself.
@@ -149,7 +149,7 @@ provider accordingly (a local/EU-hosted model for sensitive workspaces).
 Two paths the shield does **not** cover:
 
 - **Embeddings.** Indexing sends raw page text to the configured
-  `embeddingClient`. With the default local `@omadia/embeddings` (Ollama) this
+  `embeddingClient`. With the default local `@idaria/embeddings` (Ollama) this
   stays in-tenant; a cloud embeddings provider means content leaves your box.
 - **The local index.** Chunks + embeddings are stored unencrypted in this
   plugin's memory scope (at rest, inside your deployment).

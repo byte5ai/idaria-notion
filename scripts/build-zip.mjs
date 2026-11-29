@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * build-zip.mjs — compile this omadia plugin and produce an uploadable ZIP.
+ * build-zip.mjs — compile this idaria plugin and produce an uploadable ZIP.
  *
  *     npm run build        # → out/<id>-<version>.zip
  *
  * Why esbuild and not plain `tsc`?
- *   The omadia host resolves a plugin's bare imports against ITS OWN
+ *   The idaria host resolves a plugin's bare imports against ITS OWN
  *   node_modules. We esbuild-bundle `src/plugin.ts` → `dist/plugin.js` (ESM)
  *   so every local module is inlined into one entry file. Host-provided peers
  *   are kept EXTERNAL (see `external` below) — in particular `zod`: bundling a
@@ -45,9 +45,9 @@ await build({
   legalComments: 'none',
   logLevel: 'info',
   external: [
-    // Host-provided peers — NEVER bundle these; the omadia host supplies them.
-    '@omadia/plugin-api',
-    '@omadia/channel-sdk',
+    // Host-provided peers — NEVER bundle these; the idaria host supplies them.
+    '@idaria/plugin-api',
+    '@idaria/channel-sdk',
     'zod',
     'express',
     // `pg` is a type-only import (the Pool instance comes from the graphPool

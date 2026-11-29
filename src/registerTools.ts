@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { NativeToolSpec, PluginContext } from '@omadia/plugin-api';
+import type { NativeToolSpec, PluginContext } from '@idaria/plugin-api';
 
 import type { Toolkit } from './toolkit.js';
 
