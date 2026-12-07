@@ -148,7 +148,7 @@ describe('selectVectorStore', () => {
 function fakeContext(getService: (name: string) => unknown) {
   const logs: string[] = [];
   const disposed: string[] = [];
-  const ctx: PluginContext = {
+  const ctx = {
     agentId: 'agent-1',
     secrets: {
       get: async () => 'secret_test',
@@ -183,7 +183,7 @@ function fakeContext(getService: (name: string) => unknown) {
     log: (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     },
-  };
+  } as unknown as PluginContext;
   return { ctx, logs };
 }
 
