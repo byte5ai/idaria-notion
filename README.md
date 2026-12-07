@@ -33,7 +33,7 @@ agents an operator granted this integration to; each tool declares
 `capabilities[].side_effects` in the manifest. The former Notion-expert persona
 ships as two inactive agent templates (en/de, `agent_templates:` in
 `manifest.yaml`) that an operator turns into an agent in the Agent Builder.
-Requires idaria core `>=1.78.0`. `embeddingClient@^1` stays allowed; all
+Requires idaria core `compat.core` `>=1.120.0` (v0.271.1 or newer). `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
 ## Setup (operator)
@@ -53,7 +53,7 @@ without `embeddingClient` the plugin refuses to start.
 
 ```bash
 nvm use            # Node 22
-npm install
+npm ci
 npm run typecheck  # tsc gate (no emit)
 npm run build      # esbuild bundle → out/idaria-integration-notion-0.3.0.zip
 ```
@@ -63,9 +63,9 @@ npm run build      # esbuild bundle → out/idaria-integration-notion-0.3.0.zip
 are kept external — `zod` in particular must NOT be bundled, or the host's
 zod→tool-schema bridge breaks on a second zod instance.
 
-`@idaria/plugin-api` is not on npm; `types/idaria-plugin-api.d.ts` provides
-ambient stubs so the plugin compiles offline. The host injects the real
-implementations at runtime.
+`@idaria/plugin-api` comes from npm, pinned exactly in `devDependencies`, so `npm ci`
+is the whole setup. That version is also the lower bound of `compat.core` in
+`manifest.yaml`; `npm run build` fails if they differ, so raise both together.
 
 Upload the resulting ZIP through the idaria admin UI's plugin store.
 

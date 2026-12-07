@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Changed: builds against `@idaria/plugin-api` 1.120.0 from npm (exact devDependency, ADR 0405); replaces the hand-written type stub. `npm run package` fails if that version and the `compat.core` lower bound differ.
+- Changed: `compat.core` is now `>=1.120.0 <2.0`, so the next release installs only on idaria core v0.271.1 or newer. idaria.byte5.net runs v0.267, so publish to the Hub only after its next deploy.
+
 ## 0.4.1
 
 - Every tool parameter now carries a `.describe()` text (`query`, `top_k`,
