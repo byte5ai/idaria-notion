@@ -148,7 +148,7 @@ describe('selectVectorStore', () => {
 function fakeContext(getService: (name: string) => unknown) {
   const logs: string[] = [];
   const disposed: string[] = [];
-  const ctx: PluginContext = {
+  const ctx = {
     agentId: 'agent-1',
     secrets: {
       get: async () => 'secret_test',
@@ -166,10 +166,8 @@ function fakeContext(getService: (name: string) => unknown) {
         if (name === 'embeddingClient') return { embed: async () => [0.1, 0.2] } as T;
         return getService(name) as T | undefined;
       },
-      getOptional: () => undefined,
       has: () => true,
       provide: () => () => undefined,
-      replace: () => () => undefined,
     },
     http: {
       fetch: async () =>
@@ -181,14 +179,11 @@ function fakeContext(getService: (name: string) => unknown) {
     memory: fakeMemory(),
     jobs: { register: () => () => disposed.push('job') },
     status: { report: () => undefined, clear: () => undefined },
-    tools: {
-      register: () => () => disposed.push('tool'),
-      registerHandler: () => () => disposed.push('tool'),
-    },
+    tools: { register: () => () => disposed.push('tool') },
     log: (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     },
-  };
+  } as unknown as PluginContext;
   return { ctx, logs };
 }
 
