@@ -33,16 +33,41 @@ export interface Toolkit {
 }
 
 const semanticSearchInput = z.object({
-  query: z.string().min(1).max(1000),
-  top_k: z.number().int().min(1).max(20).optional(),
+  query: z
+    .string()
+    .min(1)
+    .max(1000)
+    .describe(
+      'Natural-language question or topic. Matched by meaning against the local embedding index, not by exact keywords, so phrase it the way the answer would be written.',
+    ),
+  top_k: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe('Number of sections to return (1–20, default 6). Several hits can come from the same page.'),
 });
 
 const readPageInput = z.object({
-  page_id: z.string().min(1),
+  page_id: z
+    .string()
+    .min(1)
+    .describe(
+      'Notion page id (UUID, with or without dashes), e.g. the pageId of a notion_semantic_search hit. Not a URL.',
+    ),
 });
 
 const reindexInput = z.object({
-  max_pages: z.number().int().min(1).max(1000).optional(),
+  max_pages: z
+    .number()
+    .int()
+    .min(1)
+    .max(1000)
+    .optional()
+    .describe(
+      'Upper bound on pages crawled in this run (1–1000). Without a value, the crawl_max_pages setting applies (default 200). A capped run indexes only part of a large workspace.',
+    ),
 });
 
 export function createToolkit(opts: ToolkitOptions): Toolkit {
@@ -50,7 +75,8 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
     id: 'notion_semantic_search',
     description: [
       'Finds the most relevant sections in the indexed Notion workspace by embedding similarity. Start here for almost every Notion question: Notion\'s own API only searches titles, this search runs over a local embedding index and finds content by meaning.',
-      'Returns page id, url, snippet and score per hit. The index stores only content and page id (no title); call read_notion_page with the id when you need the title or the full page.',
+      'Each hit is one section of a page and carries pageId, url, snippet (the section text, cut at 600 characters) and score (cosine similarity, higher is closer); one page can yield several hits. The index stores only content and page id (no title); call read_notion_page with the pageId when you need the title or the full page.',
+      'Results are only as fresh as the last reindex (the cron job, every 6 hours by default): edits made in Notion since then are not visible here, read_notion_page reads live.',
       'Cite the page url so the user can open the source. If nothing useful comes back, say so plainly and consider whether the index is empty or stale (then reindex_notion). You only see pages that were shared with the integration in Notion; a missing page is often a missing share.',
     ].join(' '),
     input: semanticSearchInput,
@@ -79,7 +105,7 @@ export function createToolkit(opts: ToolkitOptions): Toolkit {
   const reindex: ToolDescriptor<z.infer<typeof reindexInput>, IndexResult> = {
     id: 'reindex_notion',
     description:
-      'Crawls the workspace and updates the local embedding index incrementally (only changed or new pages are re-embedded). Expensive: use it only when the index is empty or stale (e.g. a freshly written page is missing), never unprompted on every question. The cron job normally keeps the index fresh. Changes only the plugin\'s own index, never Notion.',
+      'Crawls the workspace and updates the local embedding index incrementally (only changed or new pages are re-embedded). Expensive: it lists the shared pages against Notion\'s rate limit, then fetches every changed page and calls the embedding model once per section. Use it only when the index is empty or stale (e.g. a freshly written page is missing), never unprompted on every question. The cron job normally keeps the index fresh. If a run is already in progress, the call waits for that run and returns its result. Changes only the plugin\'s own index, never Notion.',
     input: reindexInput,
     async run({ max_pages }) {
       opts.log('tool:reindex_notion', { max_pages });
