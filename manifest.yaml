@@ -146,7 +146,7 @@ capabilities:
           type: "integer"
           minimum: 1
           maximum: 20
-          description: "Number of sections to return (1–20, default 6). Several hits can come from the same page."
+          description: "Number of passages to return (1–20, default 6). Several hits can come from the same page."
     output_schema:
       type: "array"
       items:
