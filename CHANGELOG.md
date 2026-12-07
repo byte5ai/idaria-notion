@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.1
+
+- Every tool parameter now carries a `.describe()` text (`query`, `top_k`,
+  `page_id`, `max_pages`), so the model sees them in the JSON schema; the
+  parameter descriptions in the manifest use the same wording.
+- `notion_semantic_search` states the hit contract: one hit per passage
+  (size-based chunk) with `pageId`, `url`, `snippet` (cut at 600 characters)
+  and `score`, and results only as fresh as the last reindex. `reindex_notion`
+  says why it is expensive and that a call during a running reindex waits for
+  that run, whose `max_pages` then applies instead of the caller's.
+- Tools, names, inputs and behaviour are unchanged. New test: every parameter
+  of every registered tool has a description.
+
 ## 0.4.0
 
 <!-- rebrand-keep:start -->

@@ -15,7 +15,7 @@ identity:
   kind: "integration"
   domain: "notion"
   name: "Notion"
-  version: "0.4.0"
+  version: "0.4.1"
   description: "Semantically searches a Notion workspace and answers questions from it. Builds its own embedding index (Notion's API only does title search), keeps it incrementally fresh via cron, and returns the most relevant page sections as context."
   authors:
     - name: "byte5 GmbH"
@@ -141,12 +141,12 @@ capabilities:
           type: "string"
           minLength: 1
           maxLength: 1000
-          description: "Natural-language search query."
+          description: "Natural-language question or topic. Matched by meaning against the local embedding index, not by exact keywords, so phrase it the way the answer would be written."
         top_k:
           type: "integer"
           minimum: 1
           maximum: 20
-          description: "Number of sections to return. Default: 6."
+          description: "Number of passages to return (1–20, default 6). Several hits can come from the same page."
     output_schema:
       type: "array"
       items:
@@ -168,7 +168,7 @@ capabilities:
       properties:
         page_id:
           type: "string"
-          description: "Notion page ID (UUID, with or without dashes)."
+          description: "Notion page id (UUID, with or without dashes), e.g. the pageId of a notion_semantic_search hit. Not a URL."
     output_schema:
       type: "object"
       properties:
@@ -188,7 +188,7 @@ capabilities:
           type: "integer"
           minimum: 1
           maximum: 1000
-          description: "Optional cap for this run. Without a value, crawl_max_pages from setup applies."
+          description: "Upper bound on pages crawled in this run (1–1000). Without a value, the crawl_max_pages setting applies (default 200). A capped run indexes only part of a large workspace."
     output_schema:
       type: "object"
       properties:
