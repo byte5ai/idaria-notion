@@ -16,7 +16,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { build } from 'esbuild';
@@ -91,6 +91,12 @@ for (const entry of INCLUDE) {
   if (!existsSync(src)) continue;
   cpSync(src, join(stageDir, entry), { recursive: true });
 }
+
+// --- package.json for the ZIP: runtime fields only (ADR 0405 §7) ------------
+// Nothing installs from a plugin ZIP; devDependencies and the repo's build/test
+// scripts stay out of the artefact.
+const { devDependencies: _dev, scripts: _scripts, ...runtimePkg } = pkg;
+writeFileSync(join(stageDir, 'package.json'), `${JSON.stringify(runtimePkg, null, 2)}\n`);
 for (const [src, dest] of Object.entries(RENAME)) {
   const srcAbs = join(pkgRoot, src);
   if (!existsSync(srcAbs)) continue;
