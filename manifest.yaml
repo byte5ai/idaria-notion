@@ -15,7 +15,7 @@ identity:
   kind: "integration"
   domain: "notion"
   name: "Notion"
-  version: "0.4.1"
+  version: "0.5.0"
   description: "Semantically searches a Notion workspace and answers questions from it. Builds its own embedding index (Notion's API only does title search), keeps it incrementally fresh via cron, and returns the most relevant page sections as context."
   authors:
     - name: "byte5 GmbH"
@@ -29,8 +29,9 @@ identity:
 
 compat:
   # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is
-  # the first version on npm. (Earlier lower bound: 1.78.0.)
-  core: ">=1.120.0 <2.0"
+  # the first version on npm. (Earlier lower bound: 1.78.0.) 1.137.0 reads
+  # `permissions.sql.tables` (ADR 0426, the user purge).
+  core: ">=1.137.0 <2.0"
   node: ">=20"
 
 # Single-instance: the cron job name and the memory-backed index file are
@@ -264,6 +265,18 @@ permissions:
   # with {"sql": true}); until then the plugin uses the memory store.
   sql:
     ledger: "plg_idaria_integration_notion_migrations"
+    # ADR 0426: the tables this plugin creates, for the kernel's user purge.
+    # None holds a person key: `agent_id` is the agent the index belongs to,
+    # `page_id` a Notion page. `notion_chunks.content` is page text and may
+    # name people; the purge does not search prose, and the next reindex
+    # replaces a page that changed in Notion.
+    tables:
+      - name: "notion_pages"
+        person: "none"
+      - name: "notion_chunks"
+        person: "none"
+      - name: "notion_index_meta"
+        person: "none"
   network:
     outbound:
       - "api.notion.com"
