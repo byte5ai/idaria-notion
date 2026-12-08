@@ -33,7 +33,7 @@ agents an operator granted this integration to; each tool declares
 `capabilities[].side_effects` in the manifest. The former Notion-expert persona
 ships as two inactive agent templates (en/de, `agent_templates:` in
 `manifest.yaml`) that an operator turns into an agent in the Agent Builder.
-Requires idaria core `compat.core` `>=1.120.0` (v0.271.1 or newer). `embeddingClient@^1` stays allowed; all
+Requires idaria core `compat.core` `>=1.137.0` (v0.305.0 or newer). `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
 ## Setup (operator)

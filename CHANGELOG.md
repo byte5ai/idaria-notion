@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+- Added: `permissions.sql.tables` declares the three index tables for the kernel's user purge (byte5ai/idaria ADR 0426, byte5ai/idaria#2681). None holds a person key (`agent_id`, `page_id`), so all three are `person: none`; the purge preview lists them as declared instead of undeclared. Page text in `notion_chunks.content` may name people; the purge does not search prose.
+- Changed: `compat.core` and the exact `@idaria/plugin-api` devDependency move to 1.137.0 (core v0.305.0), the first that reads the declaration.
 
 - Changed: builds against `@idaria/plugin-api` 1.120.0 from npm (exact devDependency, ADR 0405); replaces the hand-written type stub. `npm run package` fails if that version and the `compat.core` lower bound differ.
 - Changed: `compat.core` is now `>=1.120.0 <2.0`, so the next release installs only on idaria core v0.271.1 or newer. idaria.byte5.net runs v0.267, so publish to the Hub only after its next deploy.
