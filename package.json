@@ -1,6 +1,6 @@
 {
   "name": "@idaria/integration-notion",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "main": "dist/plugin.js",
@@ -22,7 +22,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@idaria/plugin-api": "1.137.0",
+    "@idaria/plugin-api": "2.0.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
     "esbuild": "^0.24.0",

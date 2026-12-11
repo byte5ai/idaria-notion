@@ -198,7 +198,7 @@ describe('activate', () => {
 
   it('activates without the SQL grant and falls back to memory', async () => {
     const { ctx, logs } = fakeContext((n) => {
-      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an operator grant", 'ungranted');
+      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an administrator grant", 'ungranted');
       return undefined;
     });
     const handle = await activate(ctx);

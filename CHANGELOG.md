@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+- Breaking: needs idaria core 2.x. `compat.core` is now `>=2.0.0 <3.0` and the build uses `@idaria/plugin-api` 2.0.0 (exact devDependency). This follows kernel PR byte5ai/idaria#2978, which renamed the kernel's code names to the glossary as a hard cut; a kernel of the 2.x line refuses a package whose `compat.core` does not admit it.
+- Changed: the README names the privacy mode by its new value `shielded` (was `guarded`). The kernel moves a stored `_privacy_mode: guarded` at boot; `bypass` and `per_tool` are unchanged.
+- Unchanged: tools, setup keys, the index tables and the memory files. The plugin used none of the renamed names in code.
 
 - Changed: texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator), personality (was persona), model (was LLM), kernel (was core), instance (was deployment), helper (was sub-agent), idaria Admin (was admin UI), privacy evidence (was run receipt). The two agent templates are named "Notion Knowledge Agent" and "Notion-Wissensagent" (were "Notion Knowledge Assistant", "Notion-Wissensassistent"); their ids are unchanged. The log hints for a refused `graphPool` say "administrator" and "this kernel". Code names, manifest keys and tool ids are unchanged.
 
