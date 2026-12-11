@@ -101,7 +101,7 @@ describe('selectVectorStore', () => {
       const sel = await selectVectorStore(value);
       assert.equal(sel.backend, 'memory');
       assert.ok(logs.some((l) => l.includes(name)), 'logs the refusal');
-      const grantHint = logs.some((l) => l.includes('operator grants permissions.sql'));
+      const grantHint = logs.some((l) => l.includes('administrator grants permissions.sql'));
       assert.equal(grantHint, name === 'SqlPermissionError', 'grant hint only for an ungranted pool');
     });
   }

@@ -6,7 +6,7 @@ import type { SearchHit, VectorStore } from './vectorStore.js';
 /**
  * Toolkit = capability → executable handler with a Zod input schema.
  * Each entry mirrors 1:1 a capability in manifest.yaml. `registerTools.ts`
- * registers them via `ctx.tools.register`; this package builds no LLM client
+ * registers them via `ctx.tools.register`; this package builds no model client
  * and runs no tool loop of its own.
  */
 
