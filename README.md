@@ -67,7 +67,7 @@ zod→tool-schema bridge breaks on a second zod instance.
 is the whole setup. That version is also the lower bound of `compat.core` in
 `manifest.yaml`; `npm run build` fails if they differ, so raise both together.
 
-Upload the resulting ZIP through the idaria admin UI's plugin store.
+Upload the resulting ZIP through the store in idaria Admin.
 
 ## Contracts
 
@@ -137,7 +137,8 @@ To make the plugin answer from real content, the administrator must set
 `_privacy_mode` on this plugin (in the post-install config editor) to either:
 
 - **`bypass`** — all of this plugin's tool output reaches the model (a
-  transparency entry is recorded in the run receipt for every call), or
+  transparency entry is recorded in the privacy evidence of the turn for every
+  call), or
 - **`per_tool`** with `_privacy_bypass_scopes` = `notion_semantic_search,
   read_notion_page` — bypass only the content-returning tools; everything else
   stays guarded.

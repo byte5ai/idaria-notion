@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Changed: texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator), personality (was persona), model (was LLM), kernel (was core), instance (was deployment), helper (was sub-agent). The two agent templates are named "Notion Knowledge Agent" and "Notion-Wissensagent" (were "Notion Knowledge Assistant", "Notion-Wissensassistent"); their ids are unchanged. The log hints for a refused `graphPool` say "administrator" and "this kernel". Code names, manifest keys and tool ids are unchanged.
+- Changed: texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator), personality (was persona), model (was LLM), kernel (was core), instance (was deployment), helper (was sub-agent), idaria Admin (was admin UI), privacy evidence (was run receipt). The two agent templates are named "Notion Knowledge Agent" and "Notion-Wissensagent" (were "Notion Knowledge Assistant", "Notion-Wissensassistent"); their ids are unchanged. The log hints for a refused `graphPool` say "administrator" and "this kernel". Code names, manifest keys and tool ids are unchanged.
 
 ## 0.5.0
 
