@@ -121,7 +121,7 @@ export async function activate(ctx: PluginContext): Promise<PluginHandle> {
     log: ctx.log,
   });
 
-  // Every toolkit tool goes to the kernel's tool runtime (no sub-agent).
+  // Every toolkit tool goes to the kernel's tool runtime (no helper).
   const disposeTools = registerToolkit(ctx, toolkit);
 
   const disposeJob = ctx.jobs.register(

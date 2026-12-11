@@ -7,8 +7,8 @@ import type { Toolkit } from './toolkit.js';
  * Tool-runtime contract (spec 2042 section 5.10, ADR-0014): a capability
  * plugin registers each tool with the kernel via
  * `ctx.tools.register(spec, handler)`. The kernel offers the tools to the
- * agents the operator granted this plugin to; the calling agent decides when
- * to use them. The plugin has no persona, no system prompt and no model loop.
+ * agents the administrator granted this plugin to; the calling agent decides when
+ * to use them. The plugin has no personality, no system prompt and no model loop.
  *
  * The input schema is derived from each tool's Zod schema (zod v4's own
  * `z.toJSONSchema`), so the model sees exactly what `run` accepts. The handler

@@ -1,6 +1,6 @@
 /**
  * Scope filter — decides whether a page belongs in the index, given an
- * operator-configured allow-list (`notion_root_ids`) and deny-list
+ * administrator-configured allow-list (`notion_root_ids`) and deny-list
  * (`notion_exclude_ids`) of page / database / data-source ids.
  *
  * A page is IN scope when its ancestry (itself + every ancestor page,

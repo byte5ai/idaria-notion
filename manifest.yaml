@@ -41,7 +41,7 @@ multi_instance: false
 privacy_class: "strict"
 
 # Depend on CAPABILITIES, not specific provider plugin-ids, so the index works
-# with whichever backend the operator installed:
+# with whichever backend the administrator installed:
 #   - embeddingClient@1 — provided by @idaria/embeddings (Ollama compute).
 #   - memoryStore@1      — the /memories store; provided by EITHER
 #                          @idaria/memory (filesystem) OR @idaria/memory-postgres
@@ -57,11 +57,11 @@ requires:
   - "memoryStore@^1"
 
 # Optional: the kernel's Postgres pool for the pgvector index. Without it (no
-# Postgres provider, or no operator SQL grant) the plugin keeps its index in
+# Postgres provider, or no administrator SQL grant) the plugin keeps its index in
 # the sharded memory store, so this is `optional_requires:`, not `requires:`
 # (a `requires:` edge would block activation on filesystem hosts). The kernel
 # hands the pool over only together with `permissions.sql` below and an
-# operator grant (C7, ADR-0050), borrowed and table-guarded (ADR-0255).
+# administrator grant (C7, ADR-0050), borrowed and table-guarded (ADR-0255).
 optional_requires:
   - "graphPool@1"
 
@@ -260,7 +260,7 @@ permissions:
   # `CREATE TABLE IF NOT EXISTS`; the `vector` extension is the kernel's).
   # `migrations:` is deliberately omitted: the kernel runs no migration
   # directory for this plugin. The ledger name is reserved for a later move of
-  # the schema onto the kernel's migration runner. The operator must grant it
+  # the schema onto the kernel's migration runner. The administrator must grant it
   # (plugin grants panel, or PUT /api/v1/admin/runtime/installed/<id>/grants
   # with {"sql": true}); until then the plugin uses the memory store.
   sql:
@@ -286,16 +286,16 @@ permissions:
 integrations: []
 
 # The re-index cron is registered programmatically in activate() (with the
-# operator-configured `reindex_cron`), so no static declaration here.
+# administrator-configured `reindex_cron`), so no static declaration here.
 jobs: []
 
-# Inactive presets (spec 2042 section 5.10): the former persona of this
-# package. An operator turns a template into an agent in the Agent Builder and
+# Inactive presets (spec 2042 section 5.10): the former personality of this
+# package. An administrator turns a template into an agent in the Agent Builder and
 # grants the suggested capability there; installing this plugin creates no
 # agent and grants nothing. One template per language.
 agent_templates:
   - id: "notion-knowledge"
-    name: "Notion Knowledge Assistant"
+    name: "Notion Knowledge Agent"
     short_description: "Answers questions from your Notion workspace."
     long_description: >-
       A knowledge colleague that answers from the Notion pages shared with the
@@ -323,7 +323,7 @@ agent_templates:
       - "@idaria/integration-notion"
 
   - id: "notion-wissen"
-    name: "Notion-Wissensassistent"
+    name: "Notion-Wissensagent"
     short_description: "Beantwortet Fragen aus eurem Notion-Workspace."
     long_description: >-
       Eine Wissens-Kollegin, die aus den Notion-Seiten antwortet, die mit der

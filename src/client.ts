@@ -1,7 +1,7 @@
 /**
  * Notion integration — Notion REST client
  *
- * Pure business logic against the Notion REST API. No LLM/Zod code here
+ * Pure business logic against the Notion REST API. No model/Zod code here
  * (that lives in toolkit.ts). All egress goes through the injected
  * `fetchImpl` (ctx.http.fetch) so the kernel's outbound allow-list + SSRF
  * guard apply.
@@ -14,7 +14,7 @@
  *   - `GET /v1/pages/{id}/markdown` returns ready-to-chunk Markdown in one
  *     call; `truncated`/`unknown_block_ids` are followed up automatically.
  *   - Parent lookups (`getPageParent`, …) power the scope filter's ancestry
- *     walk so an operator can restrict indexing to chosen pages/databases.
+ *     walk so an administrator can restrict indexing to chosen pages/databases.
  *   - Rate limit: ~3 req/s per connection; 429 carries `Retry-After`. We pace
  *     conservatively because the plugin HTTP accessor also caps 60 req/min.
  */

@@ -27,16 +27,16 @@ notion_semantic_search ──> embed query ──> cosine-rank chunks locally
 
 ## Plugin boundary (spec 2042)
 
-A plugin has no persona and no model loop. The tools are registered with
+A plugin has no personality and no model loop. The tools are registered with
 `ctx.tools.register` (`src/registerTools.ts`) and offered by the kernel to the
-agents an operator granted this integration to; each tool declares
-`capabilities[].side_effects` in the manifest. The former Notion-expert persona
+agents an administrator granted this integration to; each tool declares
+`capabilities[].side_effects` in the manifest. The former Notion-expert personality
 ships as two inactive agent templates (en/de, `agent_templates:` in
-`manifest.yaml`) that an operator turns into an agent in the Agent Builder.
-Requires idaria core `compat.core` `>=1.137.0` (v0.305.0 or newer). `embeddingClient@^1` stays allowed; all
+`manifest.yaml`) that an administrator turns into an agent in the Agent Builder.
+Requires idaria kernel `compat.core` `>=1.137.0` (v0.305.0 or newer). `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
-## Setup (operator)
+## Setup (administrator)
 
 1. Create an internal integration at <https://www.notion.so/my-integrations>
    and copy its token.
@@ -77,7 +77,7 @@ Upload the resulting ZIP through the idaria admin UI's plugin store.
   it depends on the capability, not a specific provider id.
 - `optional_requires: ["graphPool@1"]` + `permissions.sql` (ledger
   `plg_idaria_integration_notion_migrations`) → the kernel's Postgres pool for
-  the pgvector index, **only after the operator grants SQL access** for this
+  the pgvector index, **only after the administrator grants SQL access** for this
   plugin (plugin grants panel, or
   `PUT /api/v1/admin/runtime/installed/@idaria%2Fintegration-notion/grants`
   with `{"sql": true}`). Without the grant the plugin activates normally and
@@ -88,11 +88,11 @@ Upload the resulting ZIP through the idaria admin UI's plugin store.
 ## Storage
 
 The index uses a `VectorStore` interface with two implementations, chosen at
-activation by what the deployment provides:
+activation by what the instance provides:
 
 - **pgvector (preferred).** When the kernel hands over its `graphPool`
-  (Postgres deployments, i.e. `@idaria/knowledge-graph-neon` +
-  `@idaria/memory-postgres`, **and** an operator SQL grant for this plugin),
+  (instances on Postgres, i.e. `@idaria/knowledge-graph-neon` +
+  `@idaria/memory-postgres`, **and** an administrator SQL grant for this plugin),
   embeddings live in a native `vector` column and
   ranking is `ORDER BY embedding <=> $query` **in the database** (exact KNN).
   Tables: `notion_pages` + `notion_chunks` + `notion_index_meta`, scoped by
@@ -103,7 +103,7 @@ activation by what the deployment provides:
   `CREATE EXTENSION`: the `vector` extension belongs to the kernel's
   migrations. The borrowed pool is table-guarded (ADR-0255), so these
   statements name only the plugin's tables.
-- **Sharded memory (fallback).** Deployments without a granted pool (no
+- **Sharded memory (fallback).** Instances without a granted pool (no
   Postgres provider, no SQL grant, the kernel refusing the pool, or a database
   without the pgvector extension) use `ctx.memory`: a small `pages.json` manifest + one
   `pages/<pageId>.json` shard per page; reindex writes only changed pages,
@@ -119,10 +119,10 @@ activation by what the deployment provides:
 - Embeddings from different models are incomparable — the store tags itself
   with a model label and self-clears if it changes.
 
-## Privacy & the LLM boundary
+## Privacy & the model boundary
 
 idaria ships a Privacy Shield (v4) that, by default (`_privacy_mode: guarded`),
-**interns every tool result server-side and hands the LLM only an identity-free
+**interns every tool result server-side and hands the model only an identity-free
 digest** — raw tool output never reaches the model. That protection is
 automatic; this plugin does not (and should not) call it itself.
 
@@ -133,26 +133,26 @@ results. The content this plugin returns — prose snippets from
 the model would receive a digest instead of the page text, which defeats the
 plugin's purpose.
 
-To make the plugin answer from real content, the operator must set
+To make the plugin answer from real content, the administrator must set
 `_privacy_mode` on this plugin (in the post-install config editor) to either:
 
-- **`bypass`** — all of this plugin's tool output reaches the LLM (a
+- **`bypass`** — all of this plugin's tool output reaches the model (a
   transparency entry is recorded in the run receipt for every call), or
 - **`per_tool`** with `_privacy_bypass_scopes` = `notion_semantic_search,
   read_notion_page` — bypass only the content-returning tools; everything else
   stays guarded.
 
 This is a deliberate data-governance decision: Notion page content (including
-any PII it contains) will then be sent to the configured LLM. Choose the LLM
+any PII it contains) will then be sent to the configured model. Choose the model
 provider accordingly (a local/EU-hosted model for sensitive workspaces).
 
 Two paths the shield does **not** cover:
 
 - **Embeddings.** Indexing sends raw page text to the configured
   `embeddingClient`. With the default local `@idaria/embeddings` (Ollama) this
-  stays in-tenant; a cloud embeddings provider means content leaves your box.
+  stays in your instance; a cloud embeddings provider means content leaves your box.
 - **The local index.** Chunks + embeddings are stored unencrypted in this
-  plugin's memory scope (at rest, inside your deployment).
+  plugin's memory scope (at rest, inside your instance).
 
 ## License
 

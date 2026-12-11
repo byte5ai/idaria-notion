@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Changed: texts use the words of the binding idaria glossary of 2026-12-08 (`docs/terminology.md` in byte5ai/idaria): administrator (was operator), personality (was persona), model (was LLM), kernel (was core), instance (was deployment), helper (was sub-agent). The two agent templates are named "Notion Knowledge Agent" and "Notion-Wissensagent" (were "Notion Knowledge Assistant", "Notion-Wissensassistent"); their ids are unchanged. The log hints for a refused `graphPool` say "administrator" and "this kernel". Code names, manifest keys and tool ids are unchanged.
+
 ## 0.5.0
 
 - Added: `permissions.sql.tables` declares the three index tables for the kernel's user purge (byte5ai/idaria ADR 0426, byte5ai/idaria#2681). None holds a person key (`agent_id`, `page_id`), so all three are `person: none`; the purge preview lists them as declared instead of undeclared. Page text in `notion_chunks.content` may name people; the purge does not search prose.
