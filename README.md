@@ -33,7 +33,7 @@ agents an administrator granted this integration to; each tool declares
 `capabilities[].side_effects` in the manifest. The former Notion-expert personality
 ships as two inactive agent templates (en/de, `agent_templates:` in
 `manifest.yaml`) that an administrator turns into an agent in the Agent Builder.
-Requires idaria kernel `compat.core` `>=2.0.0 <3.0` (the core 2.x line). `embeddingClient@^1` stays allowed; all
+Requires idaria kernel `compat.core` `>=2.0.0 <3.0` (the kernel 2.x line). `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
 ## Setup (administrator)
@@ -55,7 +55,7 @@ without `embeddingClient` the plugin refuses to start.
 nvm use            # Node 22
 npm ci
 npm run typecheck  # tsc gate (no emit)
-npm run build      # esbuild bundle → out/idaria-integration-notion-0.3.0.zip
+npm run build      # esbuild bundle → out/idaria-integration-notion-0.6.0.zip
 ```
 
 `src/plugin.ts` is the entry; esbuild bundles all local modules into
