@@ -1,0 +1,15 @@
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    uses: byte5ai/idaria-plugin-starter/.github/workflows/release.yml@main
+    with:
+      hub-url: https://idaria-hub-production-v0bpqv.laravel.cloud
