@@ -16,7 +16,9 @@
     "build": "node scripts/build-zip.mjs",
     "clean": "rm -rf dist out",
     "test": "node scripts/test.mjs",
-    "package": "node scripts/build-zip.mjs"
+    "package": "node scripts/build-zip.mjs",
+    "preversion": "node scripts/sync-manifest-version.mjs --check",
+    "version": "node scripts/sync-manifest-version.mjs"
   },
   "peerDependencies": {
     "zod": "^4.0.0"
