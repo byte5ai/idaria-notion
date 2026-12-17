@@ -55,7 +55,7 @@ without `embeddingClient` the plugin refuses to start.
 nvm use            # Node 22
 npm ci
 npm run typecheck  # tsc gate (no emit)
-npm run build      # esbuild bundle → out/idaria-integration-notion-0.6.0.zip
+npm run build      # esbuild bundle → out/idaria-integration-notion-0.7.0.zip
 ```
 
 `src/plugin.ts` is the entry; esbuild bundles all local modules into

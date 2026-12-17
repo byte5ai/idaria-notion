@@ -15,7 +15,7 @@ identity:
   kind: "integration"
   domain: "notion"
   name: "Notion"
-  version: "0.6.0"
+  version: "0.7.0"
   description: "Semantically searches a Notion workspace and answers questions from it. Builds its own embedding index (Notion's API only does title search), keeps it incrementally fresh via cron, and returns the most relevant page sections as context."
   authors:
     - name: "byte5 GmbH"
