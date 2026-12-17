@@ -9,7 +9,7 @@
  *
  * Access: the kernel hands the pool over only when the manifest declares
  * `graphPool@1` (here under `optional_requires:`) AND `permissions.sql`, and
- * the operator granted it (C7, ADR-0050). The borrowed pool is table-guarded
+ * the administrator granted it (C7, ADR-0050). The borrowed pool is table-guarded
  * (ADR-0255): statements may name only this plugin's own tables, so keep
  * every name here off the kernel's relation list.
  *

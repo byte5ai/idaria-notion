@@ -101,7 +101,7 @@ describe('selectVectorStore', () => {
       const sel = await selectVectorStore(value);
       assert.equal(sel.backend, 'memory');
       assert.ok(logs.some((l) => l.includes(name)), 'logs the refusal');
-      const grantHint = logs.some((l) => l.includes('operator grants permissions.sql'));
+      const grantHint = logs.some((l) => l.includes('administrator grants permissions.sql'));
       assert.equal(grantHint, name === 'SqlPermissionError', 'grant hint only for an ungranted pool');
     });
   }
@@ -198,7 +198,7 @@ describe('activate', () => {
 
   it('activates without the SQL grant and falls back to memory', async () => {
     const { ctx, logs } = fakeContext((n) => {
-      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an operator grant", 'ungranted');
+      if (n === 'graphPool') throw kernelError('SqlPermissionError', "'graphPool' needs an administrator grant", 'ungranted');
       return undefined;
     });
     const handle = await activate(ctx);

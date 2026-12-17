@@ -1,14 +1,14 @@
 /**
  * Picks the vector store at activation: pgvector on the kernel's `graphPool`
- * when the operator granted it, else the sharded memory store.
+ * when the administrator granted it, else the sharded memory store.
  *
  * `graphPool` is optional for this plugin (manifest `optional_requires:`).
  * The kernel answers `services.get('graphPool')` in one of three ways:
  *   - the borrowed pool, when `permissions.sql` is declared and granted;
- *   - a throw (`SqlPermissionError` `ungranted` without the operator grant,
- *     `ServiceNotDeclaredError` on a core that does not read the declaration,
+ *   - a throw (`SqlPermissionError` `ungranted` without the administrator grant,
+ *     `ServiceNotDeclaredError` on a kernel that does not read the declaration,
  *     `SharedPoolRefusedError`, …);
- *   - `undefined`, when no Postgres provider runs (filesystem deployments).
+ *   - `undefined`, when no Postgres provider runs (filesystem instances).
  * Every "no" falls back to the memory store with one log line naming why, so
  * a missing grant never fails activation. The same holds when the pool is
  * there but the database has no pgvector extension. Any other schema-setup
@@ -42,21 +42,21 @@ function describeError(err: unknown): string {
   return String(err);
 }
 
-/** What the operator or author can do about a refused `graphPool`. */
+/** What the administrator or author can do about a refused `graphPool`. */
 function refusalHint(err: unknown): string {
   const name = err instanceof Error ? err.name : '';
   const reason = (err as { reason?: unknown } | null)?.reason;
   if (name === 'SqlPermissionError' && reason === 'ungranted') {
-    return 'the operator grants permissions.sql to enable pgvector';
+    return 'the administrator grants permissions.sql to enable pgvector';
   }
   if (name === 'SqlPermissionError' && reason === 'undeclared') {
-    return 'this core does not read the permissions.sql declaration; using the memory store';
+    return 'this kernel does not read the permissions.sql declaration; using the memory store';
   }
   if (name === 'ServiceNotDeclaredError') {
-    return 'this core does not read the optional_requires declaration; using the memory store';
+    return 'this kernel does not read the optional_requires declaration; using the memory store';
   }
   if (name === 'SharedPoolRefusedError') {
-    return 'this core does not hand the shared pool to this plugin; using the memory store';
+    return 'this kernel does not hand the shared pool to this plugin; using the memory store';
   }
   return 'using the memory store';
 }
