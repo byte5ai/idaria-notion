@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-- Breaking: needs idaria kernel 2.x. `compat.core` is now `>=2.0.0 <3.0` and the build uses `@idaria/plugin-api` 2.0.0 (exact devDependency). This follows kernel PR byte5ai/idaria#2978, which renamed the kernel's code names to the glossary as a hard cut; a kernel of the 2.x line refuses a package whose `compat.core` does not admit it.
+- Breaking: needs idaria kernel 2.x. `compat.core` is now `>=2.4.0 <3.0` and the build uses `@idaria/plugin-api` 2.4.0 (exact devDependency), the version of the next kernel release. This follows kernel PR byte5ai/idaria#2978, which renamed the kernel's code names to the glossary as a hard cut; a kernel of the 2.x line refuses a package whose `compat.core` does not admit it.
 - Changed: the README names the privacy mode by its new value `shielded` (was `guarded`). The kernel moves a stored `_privacy_mode: guarded` at boot; `bypass` and `per_tool` are unchanged.
 - Unchanged: tools, setup keys, the index tables and the memory files. The plugin used none of the renamed names in code.
 
