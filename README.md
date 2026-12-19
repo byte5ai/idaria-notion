@@ -33,7 +33,7 @@ agents an administrator granted this integration to; each tool declares
 `capabilities[].side_effects` in the manifest. The former Notion-expert personality
 ships as two inactive agent templates (en/de, `agent_templates:` in
 `manifest.yaml`) that an administrator turns into an agent in the Agent Builder.
-Requires idaria kernel `compat.core` `>=2.4.0 <3.0` (the kernel 2.x line, from plugin-api 2.4.0). `embeddingClient@^1` stays allowed; all
+Requires idaria kernel `compat.core` `>=2.6.0 <3.0` (the kernel 2.x line, from plugin-api 2.6.0). `embeddingClient@^1` stays allowed; all
 network traffic uses `ctx.http.fetch` (`api.notion.com`).
 
 ## Setup (administrator)
